@@ -1,0 +1,32 @@
+name: LeoparLogin
+version: '${project.version}'
+main: com.leoparbox.leoparlogin.LeoparLogin
+api-version: '1.21'
+authors: [LeoparBox]
+description: LeoparBox kayıt ve giriş sistemi
+commands:
+  kayit:
+    description: Hesap oluştur
+    usage: '/kayit [şifre] [şifre tekrar]'
+    aliases: [register, reg]
+  giris:
+    description: Giriş yap
+    usage: '/giris [şifre]'
+    aliases: [login, l]
+  sifredegis:
+    description: Şifreni değiştir
+    usage: '/sifredegis [eski şifre] [yeni şifre]'
+    aliases: [changepassword]
+  cikis:
+    description: Hesaptan çıkış yap
+    usage: '/cikis'
+    aliases: [logout]
+  leoparlogin:
+    description: LeoparLogin yönetici komutları
+    usage: '/leoparlogin [reload|unregister|changepass|forcelogin|info|unlockip]'
+    aliases: [ll]
+    permission: leoparlogin.admin
+permissions:
+  leoparlogin.admin:
+    description: LeoparLogin yönetici yetkisi
+    default: op

@@ -1,0 +1,89 @@
+# ═══════════════════════════════════════════
+#   LeoparLogin  –  LeoparBox giriş sistemi
+# ═══════════════════════════════════════════
+server-name: "LeoparBox"
+
+settings:
+  # Boş bırakırsan Discord mesajı gösterilmez. Örn: "https://discord.gg/xxxxx"
+  discord-link: ""
+  login-timeout-seconds: 60        # Bu süre içinde giriş yapmayan atılır
+  max-attempts: 3                  # Yanlış şifre hakkı
+  min-password-length: 6
+  max-password-length: 64
+  max-accounts-per-ip: 3           # Aynı IP'den açılabilecek hesap sayısı
+  block-duplicate-login: true      # Çevrimiçi hesabın adıyla girmeye çalışanı engelle (hesap çalmayı önler)
+  blindness: true                  # Giriş yapana kadar ekran kararır
+  hide-join-quit-messages-until-login: true
+  title-refresh-seconds: 3
+  reminder-interval-seconds: 8
+  extra-allowed-commands: []       # Girişten önce kullanılabilecek ek komutlar (başında / olmadan)
+
+security:
+  # PBKDF2-HMAC-SHA256. Yükseltirsen eski şifreler girişte otomatik güncellenir.
+  pbkdf2-iterations: 210000
+  ip-lock:
+    max-failures: 8                # Bu kadar hatalı denemede IP kilitlenir
+    window-minutes: 10
+    lock-minutes: 10
+  session:
+    # Aynı IP'den kısa süre içinde tekrar girince şifre sormaz.
+    # DİKKAT: Aynı Wi-Fi'yi paylaşan biri senin adınla girebilir, o yüzden kapalı geliyor.
+    enabled: false
+    minutes: 10
+
+messages:
+  prefix: "<gradient:#FFC400:#FF7A00><bold>LeoparBox</bold></gradient> <dark_gray>»</dark_gray>"
+
+  # Başlık. Logo resource pack'ini kullanırsan şunu yaz:
+  # title-main: "<white><font:leoparlogin:logo>\uE000</font>"
+  title-main: "<gradient:#FFC400:#FF7A00><bold>LEOPARBOX</bold></gradient>"
+  title-register: "<gray>Kayıt ol: <yellow>/kayit [şifre] [şifre]"
+  title-login: "<gray>Giriş yap: <yellow>/giris [şifre]"
+  title-welcome-main: "<gradient:#FFC400:#FF7A00><bold>HOŞ GELDİN</bold></gradient>"
+  title-welcome-sub: "<yellow>{player}<gray>, iyi oyunlar!"
+  bossbar-title: "<yellow>Kalan süre: <white>{seconds}<yellow> sn"
+
+  prompt-register: "{prefix} <gray>Hesap oluşturmak için <yellow>/kayit [şifre] [şifre]</yellow> yaz."
+  prompt-login: "{prefix} <gray>Devam etmek için <aqua>şifreni</aqua> gir: <yellow>/giris [şifre]</yellow>"
+  prompt-discord: "{prefix} <gray>Yardım için: <click:open_url:'{discord}'><aqua><u>Discord sunucumuz</u></aqua></click>"
+
+  register-success: "{prefix} <green>Kayıt başarılı! <gray>Şifreni kimseyle paylaşma."
+  login-success: "{prefix} <green>Giriş başarılı, hoş geldin!"
+  session-login: "{prefix} <green>Oturumun devam ediyor, otomatik giriş yapıldı."
+  wrong-password: "{prefix} <red>Şifre yanlış! <gray>Kalan hak: <yellow>{left}"
+  not-registered: "{prefix} <red>Önce kayıt olmalısın: <yellow>/kayit [şifre] [şifre]"
+  already-registered: "{prefix} <red>Bu hesap zaten kayıtlı. <yellow>/giris [şifre]"
+  already-logged-in: "{prefix} <red>Zaten giriş yaptın."
+  login-required: "{prefix} <red>Önce giriş yapmalısın!"
+  password-mismatch: "{prefix} <red>Şifreler uyuşmuyor."
+  password-short: "{prefix} <red>Şifre en az <yellow>{min}</yellow> karakter olmalı."
+  password-long: "{prefix} <red>Şifre en fazla <yellow>{max}</yellow> karakter olabilir."
+  password-weak: "{prefix} <red>Bu şifre çok kolay tahmin ediliyor, başka bir şifre seç."
+  password-name: "{prefix} <red>Şifren kullanıcı adınla aynı olamaz."
+  too-many-accounts: "{prefix} <red>Bu IP adresinden en fazla <yellow>{max}</yellow> hesap açılabilir."
+  usage-register: "{prefix} <red>Kullanım: <yellow>/kayit [şifre] [şifre tekrar]"
+  usage-login: "{prefix} <red>Kullanım: <yellow>/giris [şifre]"
+  usage-changepass: "{prefix} <red>Kullanım: <yellow>/sifredegis [eski şifre] [yeni şifre]"
+  password-changed: "{prefix} <green>Şifren değiştirildi."
+  old-password-wrong: "{prefix} <red>Eski şifre yanlış."
+  logged-out: "{prefix} <yellow>Çıkış yaptın. Devam etmek için tekrar giriş yapmalısın."
+  error: "{prefix} <red>Bir hata oluştu, tekrar dene."
+  ip-locked: "{prefix} <red>Çok fazla hatalı deneme! IP adresin <yellow>{minutes}</yellow> dk kilitlendi."
+  players-only: "<red>Bu komut sadece oyuncular içindir."
+
+  kick-timeout: "<gradient:#FFC400:#FF7A00><bold>LEOPARBOX</bold></gradient><newline><newline><red>Giriş süresi doldu!<newline><gray>Tekrar girip <yellow>/giris</yellow> veya <yellow>/kayit</yellow> yazmalısın."
+  kick-attempts: "<gradient:#FFC400:#FF7A00><bold>LEOPARBOX</bold></gradient><newline><newline><red>Çok fazla yanlış şifre girdin!"
+  kick-ip-locked: "<gradient:#FFC400:#FF7A00><bold>LEOPARBOX</bold></gradient><newline><newline><red>Çok fazla hatalı deneme!<newline><gray>Yaklaşık <yellow>{minutes}</yellow> dk sonra tekrar dene."
+  kick-invalid-name: "<gradient:#FFC400:#FF7A00><bold>LEOPARBOX</bold></gradient><newline><newline><red>Geçersiz kullanıcı adı!<newline><gray>Sadece harf, rakam ve _ kullan (3-16 karakter)."
+  kick-name-case: "<gradient:#FFC400:#FF7A00><bold>LEOPARBOX</bold></gradient><newline><newline><red>Hesabın şu adla kayıtlı: <yellow>{realname}<newline><gray>Büyük/küçük harfe dikkat et."
+  kick-duplicate: "<gradient:#FFC400:#FF7A00><bold>LEOPARBOX</bold></gradient><newline><newline><red>Bu hesap zaten çevrimiçi!"
+
+  admin-usage: "{prefix} <gray>/ll <yellow>reload</yellow> | <yellow>unregister</yellow> [oyuncu] | <yellow>changepass</yellow> [oyuncu] [şifre] | <yellow>forcelogin</yellow> [oyuncu] | <yellow>info</yellow> [oyuncu] | <yellow>unlockip</yellow> [ip]"
+  admin-reloaded: "{prefix} <green>Ayarlar yenilendi."
+  admin-not-found: "{prefix} <red>Kayıtlı hesap bulunamadı: <yellow>{player}"
+  admin-unregistered: "{prefix} <green>{player} hesabı silindi."
+  admin-pass-changed: "{prefix} <green>{player} için şifre değiştirildi."
+  admin-forcelogin: "{prefix} <green>{player} giriş yapmış sayıldı."
+  admin-not-online: "{prefix} <red>Oyuncu çevrimiçi değil."
+  admin-unlocked: "{prefix} <green>IP kilidi kaldırıldı."
+  admin-info: "{prefix} <yellow>{player}</yellow><gray> | Kayıt: <white>{reg}</white> | Son giriş: <white>{last}</white> | Kayıt IP: <white>{regip}</white> | Son IP: <white>{lastip}</white>"
