@@ -85,6 +85,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             case "unregister" -> {
                 plugin.store().delete(acc.name());
                 if (online != null) auth.forceLogout(online);
+                plugin.discord().accountDeleted(acc.name(), s.getName());
                 s.sendMessage(plugin.msg("admin-unregistered", "player", acc.name()));
             }
             case "changepass" -> {

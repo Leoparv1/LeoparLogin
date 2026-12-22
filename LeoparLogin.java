@@ -24,6 +24,7 @@ public final class LeoparLogin extends JavaPlugin {
     private PasswordHasher hasher;
     private AuthManager auth;
     private LogFilter logFilter;
+    private DiscordWebhook discord;
 
     @Override
     public void onEnable() {
@@ -39,6 +40,7 @@ public final class LeoparLogin extends JavaPlugin {
         }
 
         hasher = new PasswordHasher(getConfig().getInt("security.pbkdf2-iterations", 210000));
+        discord = new DiscordWebhook(this);
         auth = new AuthManager(this);
         refreshAllowedCommands(null);
 
@@ -118,6 +120,10 @@ public final class LeoparLogin extends JavaPlugin {
 
     public AuthManager auth() {
         return auth;
+    }
+
+    public DiscordWebhook discord() {
+        return discord;
     }
 
     public FileConfiguration cfg() {
