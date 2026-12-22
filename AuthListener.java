@@ -1,7 +1,13 @@
 package com.leoparbox.leoparlogin;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
+import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -36,6 +42,7 @@ import java.util.regex.Pattern;
 public final class AuthListener implements Listener {
 
     private static final Pattern VALID_NAME = Pattern.compile("^[A-Za-z0-9_]{3,16}$");
+    private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final AsyncPlayerPreLoginEvent.Result DENY = AsyncPlayerPreLoginEvent.Result.KICK_OTHER;
 
     private final LeoparLogin plugin;
@@ -85,13 +92,60 @@ public final class AuthListener implements Listener {
             e.joinMessage(null);
         }
         auth.handleJoin(p);
+        announceJoin(p);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onQuit(PlayerQuitEvent e) {
-        boolean wasAuthed = auth.handleQuit(e.getPlayer());
+        Player p = e.getPlayer();
+        boolean wasAuthed = auth.handleQuit(p);
         if (!wasAuthed && plugin.cfg().getBoolean("settings.hide-join-quit-messages-until-login", true)) {
             e.quitMessage(null);
+        }
+        announceQuit(p);
+    }
+
+    // ───────── Sohbet yerine action bar ile giriş/çıkış duyurusu ─────────
+
+    private void announceJoin(Player p) {
+        if (!plugin.cfg().getBoolean("join-quit-announcer.enabled", true)) return;
+        long delay = Math.max(0, plugin.cfg().getLong("join-quit-announcer.join-delay-ticks", 10));
+        String name = p.getName();
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            broadcastActionbar("join-quit-announcer.join-format", name);
+            playConfiguredSound("join-quit-announcer.join-sound",
+                    "join-quit-announcer.join-sound-volume", "join-quit-announcer.join-sound-pitch");
+        }, delay);
+    }
+
+    private void announceQuit(Player p) {
+        if (!plugin.cfg().getBoolean("join-quit-announcer.enabled", true)) return;
+        broadcastActionbar("join-quit-announcer.quit-format", p.getName());
+        playConfiguredSound("join-quit-announcer.quit-sound",
+                "join-quit-announcer.quit-sound-volume", "join-quit-announcer.quit-sound-pitch");
+    }
+
+    private void broadcastActionbar(String formatKey, String playerName) {
+        String raw = plugin.cfg().getString(formatKey, "");
+        if (raw == null || raw.isBlank()) return;
+        Component msg = MM.deserialize(raw.replace("{player}", playerName));
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            viewer.sendActionBar(msg);
+        }
+    }
+
+    private void playConfiguredSound(String soundKey, String volumeKey, String pitchKey) {
+        String id = plugin.cfg().getString(soundKey, "");
+        if (id == null || id.isBlank()) return;
+        Sound sound = Registry.SOUNDS.get(NamespacedKey.minecraft(id.toLowerCase(Locale.ROOT)));
+        if (sound == null) {
+            plugin.getLogger().warning("Bilinmeyen ses ismi (" + soundKey + "): " + id);
+            return;
+        }
+        float volume = (float) plugin.cfg().getDouble(volumeKey, 1.0);
+        float pitch = (float) plugin.cfg().getDouble(pitchKey, 1.0);
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            viewer.playSound(viewer.getLocation(), sound, volume, pitch);
         }
     }
 

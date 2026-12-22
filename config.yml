@@ -3,6 +3,33 @@
 # ═══════════════════════════════════════════
 server-name: "LeoparBox"
 
+# Yönetici kanalına kayıt/giriş/şüpheli olay bildirimleri. Şifre ASLA gönderilmez.
+discord-webhook:
+  enabled: false
+  url: "WEBHOOK_URL_BURAYA"   # Discord: Kanal Ayarları > Entegrasyonlar > Webhook'lar > Yeni Webhook > URL'yi Kopyala
+  username: "LeoparBox"
+  include-ip: true
+  events:
+    register: true
+    login: true
+    wrong-password: true
+    ip-locked: true
+    account-deleted: true
+
+# Giriş/çıkışlar artık sohbete değil, ekranın altına (action bar) + ses efektiyle düşer.
+# Ses isimleri Minecraft'ın kendi ses kimlikleri: https://minecraft.wiki/w/Sounds.json
+join-quit-announcer:
+  enabled: true
+  join-delay-ticks: 10            # Skript'teki "wait 10 ticks" ile aynı
+  join-format: "<green>+ <gold>{player} <gradient:#FFA500:#FFD396><bold>Oyuna katıldı</bold></gradient>"
+  join-sound: "entity.player.levelup"
+  join-sound-volume: 1.0
+  join-sound-pitch: 1.5
+  quit-format: "<red>- <gold>{player} <gray>oyundan ayrıldı"
+  quit-sound: "block.note_block.bass"
+  quit-sound-volume: 1.0
+  quit-sound-pitch: 0.8
+
 settings:
   # Boş bırakırsan Discord mesajı gösterilmez. Örn: "https://discord.gg/xxxxx"
   discord-link: ""
@@ -14,6 +41,7 @@ settings:
   block-duplicate-login: true      # Çevrimiçi hesabın adıyla girmeye çalışanı engelle (hesap çalmayı önler)
   blindness: true                  # Giriş yapana kadar ekran kararır
   hide-join-quit-messages-until-login: true
+  restore-join-quit-chat-after-login: false   # true yaparsan giriş yapınca "X oyuna katıldı" sohbette de görünür
   title-refresh-seconds: 3
   reminder-interval-seconds: 8
   extra-allowed-commands: []       # Girişten önce kullanılabilecek ek komutlar (başında / olmadan)

@@ -107,6 +107,7 @@ public final class AuthManager {
                 && plugin.store().exists(p.getName())) {
             complete(p);
             p.sendMessage(plugin.msg("session-login"));
+            plugin.discord().login(p.getName(), ip(p), true);
             return;
         }
         beginAuth(p);
@@ -237,7 +238,9 @@ public final class AuthManager {
                 Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(2), Duration.ofMillis(500))));
 
         Component jm = heldJoinMessages.remove(id);
-        if (jm != null) Bukkit.broadcast(jm);
+        if (jm != null && cfg().getBoolean("settings.restore-join-quit-chat-after-login", false)) {
+            Bukkit.broadcast(jm);
+        }
     }
 
     // ───────── Komutların arkasındaki işlemler ─────────
@@ -290,6 +293,7 @@ public final class AuthManager {
                 long now = System.currentTimeMillis();
                 plugin.store().save(new Account(name, finalHash, ip, ip, now, now));
                 p.sendMessage(plugin.msg("register-success"));
+                plugin.discord().register(name, ip);
                 complete(p);
             });
         });
@@ -337,6 +341,7 @@ public final class AuthManager {
                         if (cur != null) plugin.store().save(cur.withHash(fNewHash));
                     }
                     p.sendMessage(plugin.msg("login-success"));
+                    plugin.discord().login(p.getName(), ip, false);
                     complete(p);
                 } else {
                     onWrongPassword(p, st, ip);
@@ -349,13 +354,16 @@ public final class AuthManager {
         st.attempts++;
         plugin.getLogger().warning("Hatalı şifre: " + p.getName() + " (" + ip + ")");
         p.playSound(p.getLocation(), Sound.ENTITY_CAT_HISS, 1f, 1f);
+        int max = cfg().getInt("settings.max-attempts", 3);
+        plugin.discord().wrongPassword(p.getName(), ip, st.attempts, max);
 
         if (recordFailure(ip, p.getName())) {
-            p.kick(plugin.msg("kick-ip-locked", "minutes",
-                    String.valueOf(minutes(cfg().getLong("security.ip-lock.lock-minutes", 10) * 60_000L))));
+            int lockMinutes = (int) minutes(cfg().getLong("security.ip-lock.lock-minutes", 10) * 60_000L);
+            plugin.discord().ipLocked(ip, p.getName(), lockMinutes);
+            p.kick(plugin.msg("kick-ip-locked", "minutes", String.valueOf(lockMinutes)));
             return;
         }
-        int left = cfg().getInt("settings.max-attempts", 3) - st.attempts;
+        int left = max - st.attempts;
         if (left <= 0) {
             p.kick(plugin.msg("kick-attempts"));
         } else {
